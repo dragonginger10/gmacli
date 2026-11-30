@@ -1,7 +1,9 @@
+set quiet := true
 module := "gmacli"
 
-run:
-  python -m {{module}}
+
+run *ARGS:
+  python -m {{module}} {{ARGS}}
 
 fmt:
   black {{module}}
