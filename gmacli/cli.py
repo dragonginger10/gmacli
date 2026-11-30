@@ -67,18 +67,25 @@ def main(
     ] = False,
     seed: Annotated[
         int | None,
-        typer.Option("--seed", help="Seed the random generator for reproducible results."),
+        typer.Option(
+            "--seed", help="Seed the random generator for reproducible results."
+        ),
     ] = None,
     data_dir: Annotated[
         Path,
         typer.Option(
-            "--data-dir", file_okay=False, dir_okay=True,
+            "--data-dir",
+            file_okay=False,
+            dir_okay=True,
             help="Directory containing the JSON generator files.",
         ),
     ] = gen.DATA_DIR,
     no_color: Annotated[
         bool,
-        typer.Option("--no-color", help="Disable Rich colors; combine with --plain for text output."),
+        typer.Option(
+            "--no-color",
+            help="Disable Rich colors; combine with --plain for text output.",
+        ),
     ] = False,
 ):
     """Global options go before the subcommand. With no subcommand, show everything."""
@@ -100,22 +107,92 @@ def _render_traits(data, *, plain=False):
 # Each tuple is (generator, renderer, needs JSON, help text).
 COMMANDS = {
     "all": (gen.generate_all, view.render_all, True, "Show the complete GM card."),
-    "rune": (gen.generate_rune, view.render_rune, True, "Show a rune and its interpretation."),
-    "element": (gen.generate_element, view.render_element, True, "Show one of the four elements."),
-    "npc": (gen.generate_npc, view.render_npc, True, "Show three names, virtue/vice, and a belonging."),
-    "scene": (gen.generate_scene, view.render_scene, True, "Show location, catalyst, tags, and sensory lines."),
-    "rolls": (gen.generate_rolls, view.render_rolls, False, "Show dice, difficulty, scatter, and likely odds."),
-    "symbols": (gen.generate_symbols, view.render_symbols, True, "Show the rune and element together."),
-    "words": (gen.generate_words, view.render_words, True, "Show a verb, adjective, and noun."),
-    "names": (gen.generate_names, view.render_names, True, "Show male, female, and neutral names."),
+    "rune": (
+        gen.generate_rune,
+        view.render_rune,
+        True,
+        "Show a rune and its interpretation.",
+    ),
+    "element": (
+        gen.generate_element,
+        view.render_element,
+        True,
+        "Show one of the four elements.",
+    ),
+    "npc": (
+        gen.generate_npc,
+        view.render_npc,
+        True,
+        "Show three names, virtue/vice, and a belonging.",
+    ),
+    "scene": (
+        gen.generate_scene,
+        view.render_scene,
+        True,
+        "Show location, catalyst, tags, and sensory lines.",
+    ),
+    "rolls": (
+        gen.generate_rolls,
+        view.render_rolls,
+        False,
+        "Show dice, difficulty, scatter, and likely odds.",
+    ),
+    "symbols": (
+        gen.generate_symbols,
+        view.render_symbols,
+        True,
+        "Show the rune and element together.",
+    ),
+    "words": (
+        gen.generate_words,
+        view.render_words,
+        True,
+        "Show a verb, adjective, and noun.",
+    ),
+    "names": (
+        gen.generate_names,
+        view.render_names,
+        True,
+        "Show male, female, and neutral names.",
+    ),
     "traits": (gen.generate_traits, _render_traits, True, "Show a virtue and a vice."),
-    "belonging": (gen.generate_belonging, view.render_belonging, True, "Show an item type with examples."),
-    "senses": (gen.generate_senses, view.render_senses, True, "Show one line for each of the four senses."),
+    "belonging": (
+        gen.generate_belonging,
+        view.render_belonging,
+        True,
+        "Show an item type with examples.",
+    ),
+    "senses": (
+        gen.generate_senses,
+        view.render_senses,
+        True,
+        "Show one line for each of the four senses.",
+    ),
     "location": (gen.generate_location, view.render_location, True, "Show a location."),
-    "catalyst": (gen.generate_catalyst, view.render_catalyst, True, "Show a leading event."),
-    "difficulty": (gen.roll_difficulty, view.render_difficulty, False, "Roll a weighted difficulty from 1 to 10."),
-    "scatter": (gen.roll_scatter, view.render_scatter, False, "Show an arrow direction, Crit, or Miss."),
-    "odds": (gen.roll_likely_odds, view.render_likely_odds, False, "Ask three independent 25%, 50%, and 75% oracles."),
+    "catalyst": (
+        gen.generate_catalyst,
+        view.render_catalyst,
+        True,
+        "Show a leading event.",
+    ),
+    "difficulty": (
+        gen.roll_difficulty,
+        view.render_difficulty,
+        False,
+        "Roll a weighted difficulty from 1 to 10.",
+    ),
+    "scatter": (
+        gen.roll_scatter,
+        view.render_scatter,
+        False,
+        "Show an arrow direction, Crit, or Miss.",
+    ),
+    "odds": (
+        gen.roll_likely_odds,
+        view.render_likely_odds,
+        False,
+        "Ask three independent 25%, 50%, and 75% oracles.",
+    ),
 }
 
 
@@ -133,12 +210,14 @@ for _name, _spec in COMMANDS.items():
 def dice_command(
     ctx: typer.Context,
     count: Annotated[
-        int, typer.Option("--count", min=1, help="Number of rolls per die."),
+        int,
+        typer.Option("--count", min=1, help="Number of rolls per die."),
     ] = 1,
     sides: Annotated[
         list[int] | None,
         typer.Option(
-            "--sides", min=1,
+            "--sides",
+            min=1,
             help="Die size; repeat for multiple sizes. Default: d4, d6, d8, d10, d12, d20, d100.",
         ),
     ] = None,
@@ -156,7 +235,8 @@ def dice_command(
 def tags_command(
     ctx: typer.Context,
     count: Annotated[
-        int, typer.Option("--count", min=1, max=12, help="Number of distinct tags to show."),
+        int,
+        typer.Option("--count", min=1, max=12, help="Number of distinct tags to show."),
     ] = 3,
 ):
     """Show three distinct emoji tags by default."""

@@ -20,15 +20,30 @@ DIFFICULTY_VALUES = tuple(range(1, 11))
 DIFFICULTY_WEIGHTS = (1, 4, 10, 15, 20, 20, 15, 10, 4, 1)
 ODDS = (("UNLIKELY", 25), ("EVEN", 50), ("LIKELY", 75))
 SCATTER_FACES = (
-    ("↑", "North"), ("↗", "North-East"), ("→", "East"),
-    ("↘", "South-East"), ("↓", "South"), ("↙", "South-West"),
-    ("←", "West"), ("↖", "North-West"), ("★", "Crit"), ("—", "Miss"),
+    ("↑", "North"),
+    ("↗", "North-East"),
+    ("→", "East"),
+    ("↘", "South-East"),
+    ("↓", "South"),
+    ("↙", "South-West"),
+    ("←", "West"),
+    ("↖", "North-West"),
+    ("★", "Crit"),
+    ("—", "Miss"),
 )
 TAG_SYMBOLS = (
-    ("👑", "Power"), ("💀", "Death"), ("💰", "Wealth"),
-    ("🔑", "Secret"), ("🏹", "Conflict"), ("🎭", "Deception"),
-    ("📜", "Knowledge"), ("🌙", "Mystery"), ("🔥", "Danger"),
-    ("💔", "Loss"), ("🐉", "Monster"), ("🌲", "Nature"),
+    ("👑", "Power"),
+    ("💀", "Death"),
+    ("💰", "Wealth"),
+    ("🔑", "Secret"),
+    ("🏹", "Conflict"),
+    ("🎭", "Deception"),
+    ("📜", "Knowledge"),
+    ("🌙", "Mystery"),
+    ("🔥", "Danger"),
+    ("💔", "Loss"),
+    ("🐉", "Monster"),
+    ("🌲", "Nature"),
 )
 
 
@@ -103,7 +118,9 @@ def generate_belonging(*, rng=None, data_dir=DATA_DIR):
 
 def generate_senses(*, rng=None, data_dir=DATA_DIR):
     pools = _load("senses.json", data_dir)
-    return {key: _pick(pools[key], rng) for key in ("see", "hear", "feel", "smell_taste")}
+    return {
+        key: _pick(pools[key], rng) for key in ("see", "hear", "feel", "smell_taste")
+    }
 
 
 def generate_location(*, rng=None, data_dir=DATA_DIR):
@@ -152,8 +169,11 @@ def ask_oracle(yes_chance, *, rng=None):
     At 50%: Yes! 1-10, Yes 11-50, No 51-90, No! 91-100.
     At 75%: Yes! 1-15, Yes 16-75, No 76-95, No! 96-100.
     """
-    if (isinstance(yes_chance, bool) or not isinstance(yes_chance, int)
-            or not 0 <= yes_chance <= 100):
+    if (
+        isinstance(yes_chance, bool)
+        or not isinstance(yes_chance, int)
+        or not 0 <= yes_chance <= 100
+    ):
         raise ValueError("yes_chance must be an integer between 0 and 100.")
     source = rng if rng is not None else random
     roll = source.randint(1, 100)
@@ -170,14 +190,18 @@ def roll_likely_odds(*, rng=None):
 
 def roll_tags(count=3, *, rng=None):
     """Return distinct (emoji, label) tuples, not tag artwork."""
-    if (isinstance(count, bool) or not isinstance(count, int)
-            or not 1 <= count <= len(TAG_SYMBOLS)):
+    if (
+        isinstance(count, bool)
+        or not isinstance(count, int)
+        or not 1 <= count <= len(TAG_SYMBOLS)
+    ):
         raise ValueError(f"count must be between 1 and {len(TAG_SYMBOLS)}.")
     source = rng if rng is not None else random
     return source.sample(TAG_SYMBOLS, count)
 
 
 # Composite generators return exactly the data their matching renderers need.
+
 
 def generate_npc(*, rng=None, data_dir=DATA_DIR):
     return {
@@ -221,4 +245,3 @@ def generate_all(*, rng=None, data_dir=DATA_DIR):
         "rolls": generate_rolls(rng=rng),
         "symbols": generate_symbols(rng=rng, data_dir=data_dir),
     }
-

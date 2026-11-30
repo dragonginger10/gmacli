@@ -23,11 +23,16 @@ ELEMENT_STYLES = {
     "Water": "bold blue",
 }
 ANSWER_STYLES = {
-    "Yes!": "bold bright_green", "Yes": "green",
-    "No": "red", "No!": "bold bright_red",
+    "Yes!": "bold bright_green",
+    "Yes": "green",
+    "No": "red",
+    "No!": "bold bright_red",
 }
 SENSE_LABELS = {
-    "see": "SEE", "hear": "HEAR", "feel": "FEEL", "smell_taste": "SMELL/TASTE",
+    "see": "SEE",
+    "hear": "HEAR",
+    "feel": "FEEL",
+    "smell_taste": "SMELL/TASTE",
 }
 SENSE_ICONS = {"see": "👀", "hear": "👂", "feel": "✋", "smell_taste": "👃"}
 DICE_ORDER = ("d4", "d6", "d8", "d10", "d12", "d20", "d100")
@@ -57,29 +62,35 @@ class _LabeledRow:
         self.value_styles = tuple(value_styles)
         if not self.labels or len(self.labels) != len(self.values):
             raise ValueError("A labeled row needs matching nonempty labels and values.")
-        if len(self.header_styles) != len(self.labels) or len(self.value_styles) != len(self.labels):
+        if len(self.header_styles) != len(self.labels) or len(self.value_styles) != len(
+            self.labels
+        ):
             raise ValueError("Each column needs a header style and a value style.")
 
     def __rich_console__(self, console, options):
         min_column = max(8, max(cell_len(label) for label in self.labels))
         if options.max_width < len(self.labels) * (min_column + 2):
             # Keep all information visible instead of truncating narrow columns.
-            yield Group(*(
-                Group(_center(label, hs), _center(value, vs))
-                for label, value, hs, vs in zip(
-                    self.labels, self.values, self.header_styles, self.value_styles
+            yield Group(
+                *(
+                    Group(_center(label, hs), _center(value, vs))
+                    for label, value, hs, vs in zip(
+                        self.labels, self.values, self.header_styles, self.value_styles
+                    )
                 )
-            ))
+            )
             return
         table = Table(box=None, expand=True, padding=(0, 1))
         for label, style in zip(self.labels, self.header_styles):
             table.add_column(
                 label, justify="center", ratio=1, header_style=style, overflow="fold"
             )
-        table.add_row(*(
-            Text(value, style=style, justify="center", overflow="fold")
-            for value, style in zip(self.values, self.value_styles)
-        ))
+        table.add_row(
+            *(
+                Text(value, style=style, justify="center", overflow="fold")
+                for value, style in zip(self.values, self.value_styles)
+            )
+        )
         yield table
 
 
@@ -123,14 +134,15 @@ class _Artwork:
             heading = "\n".join(art)
         else:
             heading = self.item.get("symbol", name)
-        yield Align.center(Text(
-            heading, style=self.style, justify="left", no_wrap=True
-        ))
+        yield Align.center(
+            Text(heading, style=self.style, justify="left", no_wrap=True)
+        )
         if heading != name:
             yield _center(name, self.style)
 
 
 # Individual story and character sections.
+
 
 def render_words(words, *, plain=False):
     return labeled_row(
@@ -149,8 +161,10 @@ def render_names(names, *, plain=False):
 
 def render_traits(virtue, vice, *, plain=False):
     return _LabeledRow(
-        ("VIRTUE", "VICE"), (virtue, vice),
-        ("bold green", "bold red"), ("green", "red"),
+        ("VIRTUE", "VICE"),
+        (virtue, vice),
+        ("bold green", "bold red"),
+        ("green", "red"),
     )
 
 
@@ -200,6 +214,7 @@ def render_tags(tags, *, plain=False, show_names=False):
 
 # Individual numeric/oracle sections.
 
+
 def render_dice(dice, *, plain=False):
     ordered = [die for die in DICE_ORDER if die in dice]
     ordered.extend(die for die in dice if die not in DICE_ORDER)
@@ -231,20 +246,26 @@ def render_likely_odds(odds, *, plain=False):
 
 # Symbol sections: the full layout shares one interpretation below both drawings.
 
+
 def render_rune_heading(rune, *, plain=False):
     return _Artwork(rune, "bold cyan", plain)
 
 
 def render_rune_interpretation(rune, *, plain=False):
-    return Align.center(Panel(
-        Text(rune["interpretation"]),
-        title=Text(f"{rune['name']} — Interpretation" if not plain
-                   else f"{rune['name']} - Interpretation"),
-        border_style="cyan",
-        box=box.ASCII if plain else box.ROUNDED,
-        padding=(1, 2),
-        width=72,
-    ))
+    return Align.center(
+        Panel(
+            Text(rune["interpretation"]),
+            title=Text(
+                f"{rune['name']} — Interpretation"
+                if not plain
+                else f"{rune['name']} - Interpretation"
+            ),
+            border_style="cyan",
+            box=box.ASCII if plain else box.ROUNDED,
+            padding=(1, 2),
+            width=72,
+        )
+    )
 
 
 def render_rune(rune, *, plain=False):
@@ -260,6 +281,7 @@ def render_element(element, *, plain=False):
 
 # Composite sections for subcommands or the complete card.
 
+
 def render_npc(npc, *, plain=False):
     return _sections(
         render_names(npc["names"], plain=plain),
@@ -270,8 +292,10 @@ def render_npc(npc, *, plain=False):
 
 def render_scene(scene, *, plain=False):
     row = _LabeledRow(
-        ("LOCATION", "CATALYST"), (scene["location"], scene["catalyst"]),
-        ("bold yellow", "bold red"), ("bold", "italic"),
+        ("LOCATION", "CATALYST"),
+        (scene["location"], scene["catalyst"]),
+        ("bold yellow", "bold red"),
+        ("bold", "italic"),
     )
     return _sections(
         row,
@@ -310,4 +334,3 @@ def render_all(card, *, plain=False):
         render_rolls(card["rolls"], plain=plain),
         render_symbols(card["symbols"], plain=plain),
     )
-
